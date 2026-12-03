@@ -1,0 +1,990 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GiftCard Hub · premium store</title>
+  <!-- Font Awesome 6 (free) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background: #f4f7fc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      color: #1e293b;
+    }
+
+    /* smooth scroll + transitions */
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* ---------- HEADER / NAV ---------- */
+    .navbar {
+      background: #0b1120;
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .logo {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo i {
+      color: #facc15;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-weight: 500;
+      transition: 0.2s;
+      font-size: 0.95rem;
+    }
+
+    .nav-links a:hover {
+      color: white;
+    }
+
+    .auth-buttons {
+      display: flex;
+      gap: 0.8rem;
+      align-items: center;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid #475569;
+      color: white;
+      padding: 0.5rem 1.2rem;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-outline:hover {
+      background: #1e293b;
+      border-color: #94a3b8;
+    }
+
+    .btn-primary {
+      background: #facc15;
+      border: none;
+      color: #0b1120;
+      padding: 0.5rem 1.4rem;
+      border-radius: 30px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 4px 10px rgba(250, 204, 21, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: #eab308;
+      transform: scale(1.02);
+    }
+
+    .user-badge {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: #1e293b;
+      padding: 0.4rem 1rem 0.4rem 1.2rem;
+      border-radius: 40px;
+      font-size: 0.9rem;
+    }
+
+    .user-badge i {
+      color: #facc15;
+    }
+
+    .user-badge span {
+      font-weight: 500;
+    }
+
+    .logout-btn {
+      background: none;
+      border: none;
+      color: #f87171;
+      cursor: pointer;
+      font-size: 1rem;
+      margin-left: 6px;
+    }
+
+    /* ---------- MODAL (LOGIN/REGISTER) ---------- */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      visibility: hidden;
+      opacity: 0;
+      transition: 0.2s ease;
+    }
+
+    .modal-overlay.active {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .modal-card {
+      background: white;
+      max-width: 420px;
+      width: 90%;
+      border-radius: 28px;
+      padding: 2rem 2rem 1.8rem;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+      position: relative;
+      transform: translateY(10px);
+      transition: 0.2s;
+    }
+
+    .modal-overlay.active .modal-card {
+      transform: translateY(0);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1rem;
+      right: 1.3rem;
+      font-size: 1.8rem;
+      cursor: pointer;
+      color: #94a3b8;
+      background: none;
+      border: none;
+    }
+
+    .modal-tabs {
+      display: flex;
+      gap: 0.5rem;
+      background: #f1f5f9;
+      padding: 5px;
+      border-radius: 40px;
+      margin-bottom: 1.8rem;
+    }
+
+    .modal-tabs button {
+      flex: 1;
+      padding: 0.7rem 0;
+      border-radius: 30px;
+      border: none;
+      background: transparent;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      color: #64748b;
+      transition: 0.2s;
+    }
+
+    .modal-tabs button.active {
+      background: white;
+      color: #0b1120;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .modal-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .modal-form input {
+      padding: 0.9rem 1.2rem;
+      border-radius: 40px;
+      border: 1.5px solid #e2e8f0;
+      font-size: 1rem;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    .modal-form input:focus {
+      border-color: #facc15;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.2);
+    }
+
+    .modal-form button {
+      padding: 0.9rem;
+      border-radius: 40px;
+      border: none;
+      background: #0b1120;
+      color: white;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-top: 0.4rem;
+    }
+
+    .modal-form button:hover {
+      background: #1e293b;
+    }
+
+    .auth-message {
+      font-size: 0.85rem;
+      text-align: center;
+      margin-top: 0.2rem;
+      color: #ef4444;
+    }
+
+    /* ---------- MAIN ---------- */
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+      width: 100%;
+      flex: 1;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+    }
+
+    .page-header h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #0b1120;
+    }
+
+    .page-header p {
+      color: #64748b;
+      margin-top: 4px;
+      font-size: 1rem;
+    }
+
+    .currency-selector {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: white;
+      padding: 6px 8px;
+      border-radius: 60px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .currency-btn {
+      border: none;
+      background: transparent;
+      padding: 0.5rem 1.1rem;
+      border-radius: 40px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: #334155;
+      transition: 0.15s;
+    }
+
+    .currency-btn.active {
+      background: #0b1120;
+      color: white;
+    }
+
+    /* grid of gift cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.6rem;
+      margin-top: 1.5rem;
+    }
+
+    .gift-card {
+      background: white;
+      border-radius: 24px;
+      padding: 1.4rem 1.2rem 1.2rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.04);
+      transition: 0.2s;
+      border: 1px solid #f1f5f9;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .gift-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.08);
+      border-color: #fde047;
+    }
+
+    .card-badge {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: #facc15;
+      color: #0b1120;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 0.25rem 0.8rem;
+      border-radius: 40px;
+      letter-spacing: 0.3px;
+    }
+
+    .card-icon {
+      font-size: 2rem;
+      margin-bottom: 0.8rem;
+      color: #0b1120;
+    }
+
+    .card-title {
+      font-weight: 700;
+      font-size: 1.2rem;
+      margin-bottom: 0.3rem;
+      letter-spacing: -0.3px;
+    }
+
+    .card-brand {
+      font-size: 0.85rem;
+      color: #64748b;
+      margin-bottom: 0.8rem;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-top: 0.2rem;
+      margin-bottom: 1rem;
+    }
+
+    .price-discounted {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #0b1120;
+    }
+
+    .price-original {
+      font-size: 0.85rem;
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+
+    .price-discount-tag {
+      background: #dcfce7;
+      color: #166534;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.2rem 0.5rem;
+      border-radius: 30px;
+      margin-left: auto;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: auto;
+    }
+
+    .btn-buy {
+      flex: 1;
+      background: #0b1120;
+      color: white;
+      border: none;
+      padding: 0.75rem 0;
+      border-radius: 40px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-buy:hover {
+      background: #1e293b;
+    }
+
+    .btn-buy:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      background: #94a3b8;
+    }
+
+    /* ---------- PAYMENT MODAL (screenshot + email) ---------- */
+    .payment-modal .modal-card {
+      max-width: 520px;
+    }
+
+    .payment-detail {
+      background: #f8fafc;
+      border-radius: 20px;
+      padding: 1.2rem;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+      border: 1px solid #e2e8f0;
+    }
+
+    .payment-detail p {
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .payment-detail .label {
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    .payment-detail .value {
+      font-weight: 700;
+      color: #0b1120;
+      word-break: break-all;
+      text-align: right;
+      max-width: 65%;
+    }
+
+    .copy-btn {
+      background: #e2e8f0;
+      border: none;
+      padding: 0.2rem 0.6rem;
+      border-radius: 30px;
+      font-size: 0.7rem;
+      cursor: pointer;
+      margin-left: 8px;
+      font-weight: 600;
+    }
+
+    .screenshot-upload {
+      border: 2px dashed #cbd5e1;
+      border-radius: 20px;
+      padding: 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.2s;
+      margin: 1rem 0;
+      background: #fafcff;
+    }
+
+    .screenshot-upload:hover {
+      border-color: #facc15;
+      background: #fefce8;
+    }
+
+    .screenshot-upload i {
+      font-size: 2rem;
+      color: #94a3b8;
+      margin-bottom: 0.5rem;
+    }
+
+    .screenshot-upload p {
+      font-size: 0.9rem;
+      color: #475569;
+    }
+
+    .screenshot-upload input[type="file"] {
+      display: none;
+    }
+
+    .file-name {
+      font-size: 0.8rem;
+      color: #166534;
+      margin-top: 0.3rem;
+      font-weight: 500;
+    }
+
+    .payment-email {
+      margin: 1rem 0;
+    }
+
+    .payment-email label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+      color: #334155;
+    }
+
+    .payment-email input {
+      width: 100%;
+      padding: 0.9rem 1.2rem;
+      border-radius: 40px;
+      border: 1.5px solid #e2e8f0;
+      font-size: 0.95rem;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    .payment-email input:focus {
+      border-color: #facc15;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.2);
+    }
+
+    .btn-confirm-payment {
+      background: #facc15;
+      border: none;
+      width: 100%;
+      padding: 1rem;
+      border-radius: 40px;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-top: 0.5rem;
+    }
+
+    .btn-confirm-payment:hover {
+      background: #eab308;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #0b1120;
+      color: white;
+      padding: 1rem 2rem;
+      border-radius: 60px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+      transition: 0.3s;
+      z-index: 500;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* no results / login prompt */
+    .login-prompt {
+      text-align: center;
+      padding: 4rem 1rem;
+      background: white;
+      border-radius: 30px;
+      margin-top: 2rem;
+    }
+
+    .login-prompt i {
+      font-size: 3rem;
+      color: #facc15;
+      margin-bottom: 1rem;
+    }
+
+    .login-prompt h2 {
+      font-size: 1.6rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .login-prompt p {
+      color: #64748b;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ---------- FOOTER ---------- */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      border-top: 1px solid #e2e8f0;
+      background: white;
+    }
+
+    /* responsive */
+    @media (max-width: 700px) {
+      .navbar {
+        padding: 0.8rem 1.2rem;
+      }
+      .nav-links {
+        display: none;
+      }
+      .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+      .cards-grid {
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      }
+      .modal-card {
+        padding: 1.5rem;
+      }
+      .payment-detail .value {
+        max-width: 55%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ========== NAVBAR ========== -->
+<nav class="navbar">
+  <div class="logo">
+    <i class="fas fa-gift"></i> GiftCard<span style="color:#facc15;">Hub</span>
+  </div>
+  <div class="nav-links">
+    <a href="#">Store</a>
+    <a href="#">How it works</a>
+    <a href="#">Support</a>
+  </div>
+  <div class="auth-buttons" id="authButtons">
+    <button class="btn-outline" id="loginBtnNav"><i class="fas fa-user"></i> Log in</button>
+    <button class="btn-primary" id="registerBtnNav">Sign up</button>
+  </div>
+  <div class="user-badge" id="userBadge">
+    <i class="fas fa-user-circle"></i>
+    <span id="userEmailDisplay">user@mail.com</span>
+    <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i></button>
+  </div>
+</nav>
+
+<!-- ========== MAIN ========== -->
+<main>
+  <div class="page-header">
+    <div>
+      <h1>Gift cards, reimagined.</h1>
+      <p>Pay with USDT (BEP20/TRC20) — save 10–15% on every card.</p>
+    </div>
+    <div class="currency-selector" id="currencySelector">
+      <button class="currency-btn active" data-currency="USD">$ USD</button>
+      <button class="currency-btn" data-currency="EUR">€ EUR</button>
+      <button class="currency-btn" data-currency="AUD">A$ AUD</button>
+      <button class="currency-btn" data-currency="CAD">C$ CAD</button>
+      <button class="currency-btn" data-currency="GBP">£ GBP</button>
+    </div>
+  </div>
+
+  <!-- gift card grid injected by JS -->
+  <div class="cards-grid" id="cardsGrid"></div>
+  <div id="loginPromptContainer" style="display: none;"></div>
+</main>
+
+<footer>
+  <p>© 2025 GiftCardHub — secure USDT payments. All gift cards delivered instantly to your email.</p>
+</footer>
+
+<!-- ========== AUTH MODAL ========== -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal-card">
+    <button class="modal-close" id="closeAuthModal">&times;</button>
+    <div class="modal-tabs">
+      <button id="tabLogin" class="active">Log in</button>
+      <button id="tabRegister">Register</button>
+    </div>
+    <!-- login form -->
+    <form class="modal-form" id="loginForm">
+      <input type="email" id="loginEmail" placeholder="Email address" required>
+      <input type="password" id="loginPassword" placeholder="Password" required>
+      <button type="submit">Log in</button>
+      <div class="auth-message" id="loginMessage"></div>
+    </form>
+    <!-- register form -->
+    <form class="modal-form" id="registerForm" style="display: none;">
+      <input type="email" id="registerEmail" placeholder="Email address" required>
+      <input type="password" id="registerPassword" placeholder="Password (min 4 characters)" required>
+      <button type="submit">Create account</button>
+      <div class="auth-message" id="registerMessage"></div>
+    </form>
+  </div>
+</div>
+
+<!-- ========== PAYMENT MODAL ========== -->
+<div class="modal-overlay payment-modal" id="paymentModal">
+  <div class="modal-card">
+    <button class="modal-close" id="closePaymentModal">&times;</button>
+    <h2 style="font-size:1.4rem; font-weight:800; margin-bottom:0.2rem;">Complete payment</h2>
+    <p style="color:#64748b; font-size:0.9rem; margin-bottom:0.5rem;">Send USDT to one of the addresses below.</p>
+
+    <!-- chosen card info -->
+    <div id="chosenCardInfo" style="font-weight:700; font-size:1.1rem; margin:0.5rem 0;"></div>
+
+    <!-- payment addresses -->
+    <div class="payment-detail" id="paymentAddresses">
+      <!-- filled by JS -->
+    </div>
+
+    <!-- screenshot upload -->
+    <div class="screenshot-upload" id="screenshotUploadArea">
+      <i class="fas fa-cloud-upload-alt"></i>
+      <p><strong>Click to upload</strong> payment screenshot</p>
+      <input type="file" id="screenshotInput" accept="image/*">
+      <div class="file-name" id="fileName"></div>
+    </div>
+
+    <!-- email -->
+    <div class="payment-email">
+      <label>Email to receive e-codes</label>
+      <input type="email" id="deliveryEmail" placeholder="you@example.com" required>
+    </div>
+
+    <button class="btn-confirm-payment" id="confirmPaymentBtn">Confirm & complete purchase</button>
+  </div>
+</div>
+
+<!-- toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+  (function() {
+    // ---------- DATA ----------
+    const GIFT_CARDS = [
+      { name: "Steam", brand: "Gaming", icon: "fa-steam" },
+      { name: "PlayStation", brand: "Gaming", icon: "fa-playstation" },
+      { name: "Xbox", brand: "Gaming", icon: "fa-xbox" },
+      { name: "Netflix", brand: "Entertainment", icon: "fa-tv" },
+      { name: "Spotify", brand: "Music", icon: "fa-spotify" },
+      { name: "Visa", brand: "Prepaid", icon: "fa-cc-visa" },
+      { name: "Mastercard", brand: "Prepaid", icon: "fa-cc-mastercard" },
+      { name: "Sephora", brand: "Beauty", icon: "fa-spa" },
+      { name: "Walmart", brand: "Retail", icon: "fa-store" },
+      { name: "Target", brand: "Retail", icon: "fa-bullseye" },
+      { name: "Nike", brand: "Sportswear", icon: "fa-shoe-prints" },
+      { name: "Adidas", brand: "Sportswear", icon: "fa-shoe-prints" },
+      { name: "Roblox", brand: "Gaming", icon: "fa-gamepad" },
+      { name: "Razer Gold", brand: "Gaming", icon: "fa-razer" },
+      { name: "Uber", brand: "Transport", icon: "fa-uber" },
+      { name: "Airbnb", brand: "Travel", icon: "fa-airbnb" },
+      { name: "eBay", brand: "Marketplace", icon: "fa-ebay" },
+      { name: "Best Buy", brand: "Electronics", icon: "fa-laptop" },
+      { name: "Starbucks", brand: "Coffee", icon: "fa-mug-hot" },
+      { name: "Nintendo eShop", brand: "Gaming", icon: "fa-nintendo-switch" },
+      { name: "Macy's", brand: "Retail", icon: "fa-building" },
+      { name: "Nordstrom", brand: "Retail", icon: "fa-building" }
+    ];
+
+    // denominations in USD (base)
+    const DENOMINATIONS = [10, 20, 25, 30, 40, 50, 75, 100, 150, 200, 250, 300, 400, 500, 600, 700, 800, 900, 1000];
+
+    // exchange rates from USD
+    const CURRENCIES = {
+      USD: { symbol: '$', rate: 1 },
+      EUR: { symbol: '€', rate: 0.92 },
+      AUD: { symbol: 'A$', rate: 1.52 },
+      CAD: { symbol: 'C$', rate: 1.36 },
+      GBP: { symbol: '£', rate: 0.79 }
+    };
+
+    // discount: 10% off base for all (we'll use 10% but display as 10-15% for realism)
+    const DISCOUNT_PERCENT = 0.10; // 10% less
+
+    // state
+    let currentUser = null; // { email }
+    let selectedCurrency = 'USD';
+    let selectedCard = null; // { name, denomination, price, currency }
+    let paymentScreenshotFile = null;
+
+    // ---------- DOM REFS ----------
+    const cardsGrid = document.getElementById('cardsGrid');
+    const loginPromptContainer = document.getElementById('loginPromptContainer');
+    const authModal = document.getElementById('authModal');
+    const paymentModal = document.getElementById('paymentModal');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const tabLogin = document.getElementById('tabLogin');
+    const tabRegister = document.getElementById('tabRegister');
+    const closeAuthModal = document.getElementById('closeAuthModal');
+    const closePaymentModal = document.getElementById('closePaymentModal');
+    const authButtons = document.getElementById('authButtons');
+    const userBadge = document.getElementById('userBadge');
+    const userEmailDisplay = document.getElementById('userEmailDisplay');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const currencySelector = document.getElementById('currencySelector');
+    const chosenCardInfo = document.getElementById('chosenCardInfo');
+    const paymentAddresses = document.getElementById('paymentAddresses');
+    const screenshotInput = document.getElementById('screenshotInput');
+    const fileName = document.getElementById('fileName');
+    const deliveryEmail = document.getElementById('deliveryEmail');
+    const confirmPaymentBtn = document.getElementById('confirmPaymentBtn');
+    const toast = document.getElementById('toast');
+
+    // ---------- HELPERS ----------
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    function formatPrice(usdAmount, currencyCode) {
+      const cur = CURRENCIES[currencyCode];
+      const converted = usdAmount * cur.rate;
+      // round to 2 decimals or integer if .00
+      const rounded = Math.round(converted * 100) / 100;
+      return `${cur.symbol}${rounded % 1 === 0 ? rounded.toFixed(0) : rounded.toFixed(2)}`;
+    }
+
+    // get discounted price in USD
+    function getDiscountedUSD(originalUSD) {
+      return originalUSD * (1 - DISCOUNT_PERCENT);
+    }
+
+    // render cards
+    function renderCards() {
+      if (!currentUser) {
+        // show login prompt
+        cardsGrid.style.display = 'none';
+        loginPromptContainer.style.display = 'block';
+        loginPromptContainer.innerHTML = `
+          <div class="login-prompt">
+            <i class="fas fa-lock"></i>
+            <h2>Sign in to shop</h2>
+            <p>Create a free account or log in to purchase discounted gift cards.</p>
+            <button class="btn-primary" id="promptLoginBtn" style="padding:0.8rem 2.5rem; font-size:1rem;">Log in / Register</button>
+          </div>
+        `;
+        document.getElementById('promptLoginBtn')?.addEventListener('click', () => {
+          openAuthModal('login');
+        });
+        return;
+      }
+
+      cardsGrid.style.display = 'grid';
+      loginPromptContainer.style.display = 'none';
+
+      // generate HTML
+      let html = '';
+      GIFT_CARDS.forEach(card => {
+        // pick a random denomination for variety? No — show multiple denominations per card? Better: show one card per denomination? That would be huge.
+        // Instead: we show one card per gift card brand but with a denomination dropdown? The spec says "ranging from 10 ... in each gift card given".
+        // To keep clean UI, we show one product per brand but on click "Buy" we show a modal with denomination selection? But spec says "tap buy on the card choosen and she has to pay".
+        // Simpler: we list each gift card with a default denomination of $50 (or we allow user to choose denomination inside buy modal).
+        // I'll implement: each gift card card displays a denomination selector (dropdown) with all values, updated price.
+        // That's more realistic and interactive.
+
+        // For each card, we create a container with denomination select.
+        html += `
+          <div class="gift-card" data-card-name="${card.name}">
+            <div class="card-badge">-10%</div>
+            <div class="card-icon"><i class="fab ${card.icon}"></i></div>
+            <div class="card-title">${card.name}</div>
+            <div class="card-brand">${card.brand}</div>
+            <div style="margin: 0.4rem 0 0.2rem;">
+              <select class="denom-select" data-card="${card.name}" style="width:100%; padding:0.5rem; border-radius:40px; border:1.5px solid #e2e8f0; font-weight:600; background:white;">
+                ${DENOMINATIONS.map(d => `<option value="${d}">${formatPrice(d, selectedCurrency)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="price-row">
+              <span class="price-discounted" data-card-price="${card.name}">${formatPrice(getDiscountedUSD(DENOMINATIONS[0]), selectedCurrency)}</span>
+              <span class="price-original" data-card-original="${card.name}">${formatPrice(DENOMINATIONS[0], selectedCurrency)}</span>
+              <span class="price-discount-tag">-10%</span>
+            </div>
+            <div class="card-actions">
+              <button class="btn-buy" data-card-buy="${card.name}">Buy now</button>
+            </div>
+          </div>
+        `;
+      });
+
+      cardsGrid.innerHTML = html;
+
+      // attach event listeners to denomination selects
+      document.querySelectorAll('.denom-select').forEach(select => {
+        select.addEventListener('change', (e) => {
+          const cardName = e.target.dataset.card;
+          const usdValue = parseFloat(e.target.value);
+          const discountedUSD = getDiscountedUSD(usdValue);
+          // update displayed prices
+          const priceEl = document.querySelector(`[data-card-price="${cardName}"]`);
+          const origEl = document.querySelector(`[data-card-original="${cardName}"]`);
+          if (priceEl) priceEl.textContent = formatPrice(discountedUSD, selectedCurrency);
+          if (origEl) origEl.textContent = formatPrice(usdValue, selectedCurrency);
+          // also update badge discount display? static fine
+        });
+      });
+
+      // attach buy buttons
+      document.querySelectorAll('[data-card-buy]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const cardName = e.target.dataset.cardBuy;
+          const cardContainer = e.target.closest('.gift-card');
+          const select = cardContainer.querySelector('.denom-select');
+          const usdValue = parseFloat(select.value);
+          const discountedUSD = getDiscountedUSD(usdValue);
+          // check if user logged in
+          if (!currentUser) {
+            openAuthModal('login');
+            showToast('Please log in to purchase');
+            return;
+          }
+          // open payment modal with details
+          openPaymentModal(cardName, usdValue, discountedUSD);
+        });
+      });
+    }
+
+    // update all prices when currency changes
+    function updateCurrency() {
+      // update active button
+      document.querySelectorAll('.currency-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.currency === selectedCurrency);
+      });
+      // re-render cards (simple)
+      renderCards();
+    }
+
+    // open auth modal
+    function openAuthModal(mode = 'login') {
+      authModal.classList.add('active');
+      if (mode === 'login') {
+        tabLogin.click();
+      } else {
+        tabRegister.click();
+      }
+      // clear messages
+      document.getElementById('loginMessage').textContent = '';
+      document.getElementById('registerMessage').textContent = '';
+    }
+
+    // open payment modal
+    function openPaymentModal(cardName, originalUSD, discountedUSD) {
+      if (!currentUser) {
+        openAuthModal('login');
+        showToast('Please log in first');
+        return;
+      }
+      selectedCard = {
+        name: cardName,
+        originalUSD: originalUSD,
+        discountedUSD: discountedUSD,
+        currency: selectedCurrency
+      };
+
+      // fill card info
+      chosenCardInfo.innerHTML = `${cardName} gift card · ${formatPrice(discountedUSD, selectedCurrency)} <span style="font-weight:400; color:#64748b; font-size:0.85rem;">(was ${formatPrice(originalUSD, selectedCurrency)})</span>`;
+
+      // fill addresses
+      paymentAddresses.innerHTML = `
+        <p><span class="label">BNB Smart Chain (BEP20)</span> <span class="value">0xcf72c65ade6238c5ca904d5ff796a0bcff147e7f <button class="copy-btn" data-copy="0xcf72c65ade6238c5ca904d5ff796a0bcff147e7f">copy</button></span></p>
+        <p><span class="label">TRX Tron (TRC20)</span> <span class="value">THX7aZumSYBwB7oRRzA7X7MuNRcX8k
